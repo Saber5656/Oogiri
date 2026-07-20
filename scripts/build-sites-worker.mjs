@@ -18,9 +18,14 @@ for (const name of await readdir(path.join(distRoot, "assets"))) {
 }
 
 const workerSource = await readFile(path.join(projectRoot, "sites-worker.js"), "utf8");
+if (!workerSource.includes("const embeddedAssets = {};")) throw new Error("Sites asset placeholder is missing");
+const bundledWorker = workerSource.replace(
+  "const embeddedAssets = {};",
+  `const embeddedAssets = ${JSON.stringify(assets)};`,
+);
 await mkdir(path.join(distRoot, "server"), { recursive: true });
 await writeFile(
   path.join(distRoot, "server", "index.js"),
-  `globalThis.__OOGIRI_ASSETS__ = ${JSON.stringify(assets)};\n${workerSource}`,
+  bundledWorker,
   "utf8",
 );

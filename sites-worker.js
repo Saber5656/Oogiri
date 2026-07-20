@@ -7,7 +7,7 @@ const telemetryRequests = [];
 const moderationCache = new Map();
 const reservations = [];
 const mintRequests = [];
-const embeddedAssets = globalThis.__OOGIRI_ASSETS__ || {};
+const embeddedAssets = {};
 
 export default {
   async fetch(request, env) {
