@@ -7,6 +7,7 @@ const telemetryRequests = [];
 const moderationCache = new Map();
 const reservations = [];
 const mintRequests = [];
+const embeddedAssets = globalThis.__OOGIRI_ASSETS__ || {};
 
 export default {
   async fetch(request, env) {
@@ -57,9 +58,9 @@ export default {
       if (!body || !uuidPattern.test(body.clientSessionId || "") || body.locale !== "ja-JP" || body.mode !== "voice-value-spike") return json({ code: "INVALID_REQUEST" }, 400);
       const now = Date.now();
       while (reservations[0] && reservations[0] < now - 300_000) reservations.shift();
+      if (!consume(mintRequests, Number(env.OOGIRI_TOKEN_MINT_LIMIT || 20), 3_600_000)) return json({ code: "MINT_RATE_LIMIT" }, 429);
       if (reservations.length >= Number(env.OOGIRI_MAX_CONCURRENT_SESSIONS || 2)) return json({ code: "CONCURRENCY_LIMIT" }, 429);
       reservations.push(now);
-      if (!consume(mintRequests, Number(env.OOGIRI_TOKEN_MINT_LIMIT || 20), 3_600_000)) return json({ code: "MINT_RATE_LIMIT" }, 429);
       let response;
       try { response = await fetch("https://api.openai.com/v1/realtime/client_secrets", {
         method: "POST",
@@ -77,7 +78,9 @@ export default {
       if (asset.status !== 404) return withSecurity(asset);
       return withSecurity(await env.ASSETS.fetch(new Request(new URL("/index.html", request.url), request)));
     }
-    return new Response("Not Found", { status: 404 });
+    const embedded = embeddedAssets[url.pathname === "/" ? "/index.html" : url.pathname];
+    if (embedded) return withSecurity(new Response(embedded.body, { headers: { "Content-Type": embedded.type } }));
+    return withSecurity(new Response("Not Found", { status: 404 }));
   },
 };
 
