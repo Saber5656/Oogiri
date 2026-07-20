@@ -16,7 +16,7 @@ function positiveInteger(value: string | undefined, fallback: number) {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
+export function loadConfig(env: Readonly<Record<string, string | undefined>> = process.env): ServerConfig {
   const openAiApiKey = env.OPENAI_API_KEY?.trim();
   return {
     port: positiveInteger(env.PORT, 4173),
