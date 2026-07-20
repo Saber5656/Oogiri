@@ -7,7 +7,7 @@
     "dev": "node --env-file-if-exists=.env --import tsx server/cli.ts",
     "build": "npm run build:client && npm run build:server",
     "build:client": "vite build",
-    "build:server": "tsc -p tsconfig.server.json && rm -rf dist/server && mkdir -p dist/server && cp -R dist-server/server/. dist/server/ && cp dist/server/cli.js dist/server/index.js",
+    "build:server": "tsc -p tsconfig.server.json && rm -rf dist/server && mkdir -p dist/server && cp -R dist-server/server/. dist/server/ && cp sites-worker.js dist/server/index.js",
     "start": "node --env-file-if-exists=.env dist-server/server/cli.js",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit",
     "lint": "eslint .",
